@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Death Date Detector — Deluxe (Cartoon & Colorful)</title>
+<style>
+  :root{
+    --bg1: #fff6e6;
+    --accent: #ff5e7d;
+    --muted: #555;
+    --glass: rgba(255,255,255,0.9);
+    --card: #ffffff;
+  }
+  html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:#222}
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#fdfbfb,#ebedff);
+    padding:28px;
+  }
+  .app{
+    width:980px;
+    max-width:96vw;
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(10,10,40,0.12);
+    background:linear-gradient(180deg,var(--bg1),#fff);
+    display:grid;
+    grid-template-columns:1fr 420px;
+    gap:0;
+  }
+  /* left: main interactive area */
+  .main{
+    padding:26px;
+    position:relative;
+    min-height:640px;
+    background:
+      radial-gradient(800px 300px at 10% 10%, rgba(255,94,125,0.06), transparent 10%),
+      radial-gradient(600px 250px at 90% 90%, rgba(34,197,94,0.04), transparent 10%);
+  }
+
+  h1{margin:0 0 8px;font-size:22px}
+  .subtitle{color:var(--muted);margin:0 0 18px;font-size:13px}
+
+  .card{
+    background:var(--card);
+    border-radius:12px;
+    padding:14px;
+    box-shadow:0 6px 18px rgba(20,20,40,0.04);
+    margin-bottom:14px;
+  }
+
+  form .row{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+  label{width:160px;font-weight:700;font-size:13px;color:#333}
+  input[type="text"], input[type="date"], select{
+    flex:1;padding:8px 10px;border-radius:8px;border:1px solid #eee;background:transparent;
+    font-size:14px;
+  }
+  .choices{display:flex;gap:8px;flex-wrap:wrap}
+  .choice{padding:8px 10px;border-radius:999px;border:1px dashed rgba(0,0,0,0.06);cursor:pointer;background:#fff}
+  .big-btn{display:inline-block;padding:10px 16px;border-radius:12px;background:linear-gradient(90deg,var(--accent),#ff8a65);color:#fff;font-weight:700;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(255,94,125,0.18)}
+  .muted{color:var(--muted);font-size:13px}
+  .small{font-size:13px}
+
+  /* analysis area */
+  .analysis{
+    margin-top:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.6),rgba(255,255,255,0.9));display:flex;gap:12px;align-items:center;
+  }
+  .dna{
+    width:120px;height:120px;border-radius:10px;background:linear-gradient(180deg,#fff,#fff);
+    display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+  }
+  .dna svg{width:100%;height:100%}
+  .progress-wrap{flex:1}
+  .progress{
+    height:18px;background:linear-gradient(90deg,#eee,#f5f7fb);border-radius:12px;overflow:hidden;border:1px solid rgba(0,0,0,0.03)
+  }
+  .progress > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd166,#ff8a65);transition:width 200ms linear}
+
+  /* result area */
+  .result{
+    margin-top:16px;padding:14px;border-radius:12px;background:linear-gradient(90deg,#fff8ef,#fff);box-shadow:0 6px 20px rgba(0,0,0,0.03);
+  }
+  .result h2{margin:0 0 8px;font-size:18px}
+  .result .date{font-size:20px;font-weight:800;color:#b02e6f}
+  .result .cause{font-weight:700;margin-top:8px}
+
+  .tips{margin-top:12px}
+  .tip{padding:10px;border-radius:8px;background:#fff;margin-bottom:8px;border:1px dashed rgba(0,0,0,0.03)}
+
+  /* right column (sidebar) */
+  .sidebar{padding:22px;background:linear-gradient(180deg,#fffbf7,#fff);border-left:1px solid rgba(0,0,0,0.03)}
+  .sidebar h3{margin:0 0 10px}
+  .leaderboard{max-height:260px;overflow:auto;padding-right:6px}
+  .entry{display:flex;justify-content:space-between;padding:8px;border-radius:8px;margin-bottom:6px;background:linear-gradient(180deg,#fff,#fff);align-items:center}
+  .entry .who{font-weight:700}
+  .controls-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+  /* backgrounds moods */
+  .mood{
+    position:absolute;inset:0;pointer-events:none;z-index:0;mix-blend-mode:multiply;opacity:0.08;transition:opacity 600ms ease;
+  }
+  .mood.storm{background:linear-gradient(180deg,#0f172a,#21325f);opacity:0.08}
+  .mood.rainbow{background:conic-gradient(from 120deg, #ff8a65,#ffd166,#7ae582,#75e3ff,#b391ff);opacity:0.06}
+  .mood.glitch{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,0.02) 0 4px, transparent 4px 12px);opacity:0.04}
+
+  /* sparkles */
+  .sparkles{position:absolute;right:12px;top:12px;pointer-events:none}
+  .sparkles i{display:block;width:10px;height:10px;background:radial-gradient(circle,#fff,#ffd166);border-radius:50%;filter:blur(6px);opacity:0.9;margin:6px}
+
+  /* small responsive tweak */
+  @media (max-width:980px){
+    .app{grid-template-columns:1fr;align-items:stretch}
+    .sidebar{order:2;border-left:0;border-top:1px solid rgba(0,0,0,0.03)}
+  }
+
+  /* fun little wiggle for "AI calculating" text */
+  .glitchy{display:inline-block;animation:glitch 1.6s infinite}
+  @keyframes glitch{
+    0%{transform:none}
+    20%{transform:translateX(1px) skewX(0.6deg)}
+    40%{transform:none}
+    60%{transform:translateX(-1px) skewX(-0.6deg)}
+    80%{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="appRoot">
+  <div class="main">
+    <div class="mood" id="moodLayer" aria-hidden="true"></div>
+    <div style="display:flex;align-items:flex-start;gap:16px;z-index:2;position:relative">
+      <div style="flex:1">
+        <h1>Death Date Detector — Deluxe</h1>
+        <p class="subtitle">For entertainment only. The algorithm is nonsense and proud of it.</p>
+
+        <!-- input card -->
+        <div class="card" id="inputCard">
+          <form id="theForm" onsubmit="return false;">
+            <div class="row">
+              <label for="name">Your name</label>
+              <input id="name" type="text" placeholder="e.g. Alex the Brave" required>
+            </div>
+            <div class="row">
+              <label for="bdate">Birth date</label>
+              <input id="bdate" type="date" required>
+            </div>
+
+            <div class="row">
+              <label>Snacks habit</label>
+              <div class="choices" id="snackChoices">
+                <div class="choice" data-val="0">Healthy</div>
+                <div class="choice" data-val="1">Balanced</div>
+                <div class="choice" data-val="2">Instant noodles</div>
+                <div class="choice" data-val="3">Chaotic binge</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <label>Approach to squirrels</label>
+              <div class="choices" id="squirrelChoices">
+                <div class="choice" data-val="0">Ignore</div>
+                <div class="choice" data-val="1">Feed</div>
+                <div class="choice" data-val="2">Run towards</div>
+                <div class="choice" data-val="3">Ask for directions</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <label>Favorite late-night activity</label>
+              <div class="choices" id="lateChoices">
+                <div class="choice" data-val="0">Sleep</div>
+                <div class="choice" data-val="1">Read</div>
+                <div class="choice" data-val="2">Binge shows</div>
+                <div class="choice" data-val="3">Conjure memes</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:12px;align-items:center;margin-top:8px">
+              <button class="big-btn" id="predictBtn">Detect My Death Date</button>
+              <button type="button" class="big-btn" style="background:linear-gradient(90deg,#7ae582,#3dd5ff)" id="surpriseBtn">Surprise Me</button>
+              <div class="muted" style="margin-left:auto">No medical data used • Fun only</div>
+            </div>
+          </form>
+        </div>
+
+        <!-- analysis / fake AI -->
+        <div class="analysis" id="analysisArea" style="display:none;z-index:2;position:relative">
+          <div class="dna" id="dnaWrap" aria-hidden="true">
+            <!-- animated DNA svg -->
+            <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <linearGradient id="g1" x1="0" x2="1">
+                  <stop offset="0" stop-color="#ff8a65"/>
+                  <stop offset="1" stop-color="#ffd166"/>
+                </linearGradient>
+              </defs>
+              <g id="strand">
+                <path d="M10,10 C30,30 70,30 90,10" stroke="url(#g1)" stroke-width="6" stroke-linecap="round" fill="none"/>
+                <path d="M10,90 C30,70 70,70 90,90" stroke="url(#g1)" stroke-width="6" stroke-linecap="round" fill="none"/>
+                <g id="rungs" stroke="#ffd166" stroke-width="2" stroke-linecap="round"></g>
+              </g>
+            </svg>
+          </div>
+          <div class="progress-wrap">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <div class="muted">AI Calculating</div>
+              <div style="font-weight:700" id="calcPhrase">Reticulating splines…</div>
+            </div>
+            <div class="progress"><i id="progressBar"></i></div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px">
+              <div class="small muted">Analyzing coffee, memes, and chaos</div>
+              <div class="small muted" id="progressPct">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- result card -->
+        <div class="result card" id="resultCard" style="display:none;z-index:2">
+          <h2>Prediction for <span id="resName"></span></h2>
+          <div>
+            <div class="date" id="resDate">—</div>
+            <div class="cause" id="resCause"></div>
+            <div class="muted small" id="resNote" style="margin-top:8px"></div>
+          </div>
+
+          <div class="tips" id="tipsWrap"></div>
+
+          <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+            <button class="big-btn" id="downloadCert">Download Certificate</button>
+            <button class="big-btn" style="background:linear-gradient(90deg,#ffd166,#ff8a65);color:#3b0754" id="shareBtn">Add to Leaderboard</button>
+            <div style="margin-left:auto" class="muted small">Share and meme responsibly</div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px" class="muted small">Tip: press <strong>Surprise Me</strong> for a fully random whimsical prediction.</div>
+      </div>
+
+      <!-- decorative sparkles -->
+      <div class="sparkles" aria-hidden="true">
+        <i></i><i style="margin-top:8px"></i><i style="margin-top:8px"></i>
+      </div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <h3>Mood & Extras</h3>
+    <div class="card small">
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="moodStorm" class="big-btn" style="background:linear-gradient(90deg,#667eea,#764ba2)">Stormy</button>
+        <button id="moodRainbow" class="big-btn" style="background:linear-gradient(90deg,#ff8a65,#ffd166)">Rainbow</button>
+        <button id="moodGlitch" class="big-btn" style="background:linear-gradient(90deg,#f06292,#b39ddb)">Glitch</button>
+      </div>
+      <div style="margin-top:10px" class="muted small">Switch backgrounds to change vibe.</div>
+    </div>
+
+    <div style="margin-top:12px" class="card">
+      <h4 style="margin:0 0 8px">Leaderboard (fake)</h4>
+      <div class="leaderboard" id="leaderboard"></div>
+      <div class="controls-row">
+        <button id="clearBoard" class="big-btn" style="background:linear-gradient(90deg,#ffd166,#ff8a65)">Clear</button>
+        <button id="fillBoard" class="big-btn" style="background:linear-gradient(90deg,#7ae582,#3dd5ff)">Fill with nonsense</button>
+      </div>
+    </div>
+
+    <div style="margin-top:12px" class="card small muted" id="disclaimer">
+      This is a silliness generator. Do not use for real decisions. If you want medically accurate predictions, consult professionals.
+    </div>
+  </aside>
+</div>
+
+<script>
+/* ---------- Utilities & Data ---------- */
+const causes = [
+  "Crushed by a falling stack of unread emails",
+  "Attacked by a rogue Roomba uprising",
+  "Overdosed on motivational quotes",
+  "Trapped in a VR maze indefinitely",
+  "Bitten by a radioactive banana",
+  "Fell into an existential pit while searching for meaning",
+  "Unexpectedly vaporized by an angry GIF",
+  "Accidentally swallowed by a giant pizza",
+  "Distracted by memes — crossed a busy street",
+  "Mysterious phenomenon involving a toaster and a unicycle"
+];
+const tips = [
+  "Wear socks inside-out on Wednesdays.",
+  "Avoid sandwiches that look too confident.",
+  "Carry a tiny umbrella even indoors.",
+  "Practice polite nods to suspicious squirrels.",
+  "Count to 7 before replying to unknown emails."
+];
+const fakeNames = [
+  "BananaSlayer92","ToasterKing","UnicornQueen","MemeLord","SockWizard","QuantumPenguin"
+];
+
+/* simple random helpers */
+const rand = (arr)=>arr[Math.floor(Math.random()*arr.length)];
+const randInt = (min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+
+/* elements */
+const form = document.getElementById('theForm');
+const predictBtn = document.getElementById('predictBtn');
+const surpriseBtn = document.getElementById('surpriseBtn');
+const analysisArea = document.getElementById('analysisArea');
+const progressBar = document.getElementById('progressBar');
+const progressPct = document.getElementById('progressPct');
+const calcPhrase = document.getElementById('calcPhrase');
+const resultCard = document.getElementById('resultCard');
+const resName = document.getElementById('resName');
+const resDate = document.getElementById('resDate');
+const resCause = document.getElementById('resCause');
+const resNote = document.getElementById('resNote');
+const tipsWrap = document.getElementById('tipsWrap');
+const dnaWrap = document.getElementById('dnaWrap');
+const mood = document.getElementById('moodLayer');
+const leaderboardEl = document.getElementById('leaderboard');
+
+/* choice toggles */
+function wireChoices(containerId){
+  const container = document.getElementById(containerId);
+  container.querySelectorAll('.choice').forEach(c=>{
+    c.addEventListener('click',()=> {
+      // toggle active
+      container.querySelectorAll('.choice').forEach(x=>x.style.background='#fff');
+      c.style.background='#fff7f8';
+      container.dataset.selected = c.dataset.val;
+    });
+  });
+}
+wireChoices('snackChoices');
+wireChoices('squirrelChoices');
+wireChoices('lateChoices');
+
+/* ---------- DNA Animation (fake) ---------- */
+(function makeRungs(){
+  const svg = dnaWrap.querySelector('svg');
+  const rungsG = svg.querySelector('#rungs');
+  // populate rungs
+  for(let i=0;i<10;i++){
+    const x1 = 10 + i*8;
+    const x2 = 90 - i*8;
+    const y = 10 + i*9;
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', x1);
+    line.setAttribute('y1', y);
+    line.setAttribute('x2', x2);
+    line.setAttribute('y2', 100-y);
+    line.setAttribute('stroke','#ffd166');
+    line.setAttribute('stroke-width', 2);
+    rungsG.appendChild(line);
+  }
+  // wiggle animation via JS
+  let phase = 0;
+  function wiggle(){
+    phase += 0.08;
+    const lines = rungsG.querySelectorAll('line');
+    lines.forEach((ln,i)=>{
+      const dx = Math.sin(phase + i*0.6) * 3;
+      ln.setAttribute('x1', 10 + i*8 + dx);
+      ln.setAttribute('x2', 90 - i*8 - dx);
+    });
+    requestAnimationFrame(wiggle);
+  }
+  wiggle();
+})();
+
+/* ---------- Progress simulator (nonsense) ---------- */
+let progress = 0;
+let progressTimer = null;
+function startProgress(onComplete){
+  analysisArea.style.display='flex';
+  progress = 0; updateProgress();
+  const phrases = [
+    "Reticulating splines…","Calculating coffee-to-memes ratio…","Negotiating with pigeons…",
+    "Measuring sock alignment…","Simulating quantum toast…","Calibrating chaos engine…"
+  ];
+  calcPhrase.textContent = rand(phrases);
+  // random speed behavior
+  clearInterval(progressTimer);
+  progressTimer = setInterval(()=>{
+    // dynamic steps: sometimes big jumps, sometimes tiny steps, sometimes reverse
+    const r = Math.random();
+    let step = 0;
+    if(r < 0.6) step = (0.4 + Math.random()*2.6); // normal
+    else if(r < 0.85) step = -(2 + Math.random()*6); // occasional reverse
+    else step = (5 + Math.random()*40); // big leap
+    // fractional decimals possible
+    progress = Math.min(150, Math.max(-20, progress + step * (Math.random()*0.7 + 0.3)));
+    updateProgress();
+    // ghost finish sometimes
+    if(progress > 95 && Math.random() < 0.01){
+      // stall for a bit
+      calcPhrase.textContent = "Almost there... almost definitely...";
+    }
+    if(progress >= 120 || (progress >= 97 && Math.random()<0.06)){
+      clearInterval(progressTimer);
+      setTimeout(()=>{ onComplete && onComplete(); }, 800 + Math.random()*900);
+    }
+  }, 180);
+}
+function updateProgress(){
+  const pct = Math.max(0, Math.round(progress*100)/100);
+  progressPct.textContent = pct + "%";
+  progressBar.style.width = Math.min(100, Math.max(0,pct)) + "%";
+}
+
+/* ---------- Prediction logic (silly) ---------- */
+function computePrediction({name,bdate,snack,squirrel,late}) {
+  // Easter egg: 1970-01-01
+  if(bdate === '1970-01-01') {
+    return {
+      dateText: "You are already part of the simulation (Jan 1, 1970).",
+      cause: "You discovered the simulation. Rest in binary.",
+      mood: 'glitch',
+      tips: ["Well done. You've unlocked the simulation exit door."]
+    };
+  }
+
+  // convert date to approximate age baseline
+  const born = new Date(bdate);
+  const today = new Date();
+  let age = Math.floor((today - born) / (365.25*24*3600*1000));
+  // nonsense adjustments
+  const chaos = parseInt(snack) + parseInt(squirrel) + parseInt(late);
+  // produce a "death year" within a funny range based on choices & randomness
+  const base = 75 + (Math.random()*40 - 10) - (chaos*3) + (Math.sin(age)*2);
+  const year = Math.max(2025, Math.round((today.getFullYear() + base)));
+  const month = randInt(1,12);
+  const day = Math.min(28, randInt(1,28));
+  const dateText = new Date(year, month-1, day).toLocaleDateString();
+  // cause selection influenced by inputs
+  let cause = rand(causes);
+  if(snack >= 3) cause = "Overdosed on instant noodles and regret.";
+  if(squirrel == 2) cause = "Rushed toward a hyperactive squirrel and fell into a mysterious hole.";
+  if(late == 3) cause = "Perished in a memetic ritual gone wrong.";
+  // mood selection
+  const mood = (base < 60)? 'storm' : (base > 95)? 'rainbow' : (Math.random() < 0.15 ? 'glitch' : 'rainbow');
+  // tips
+  const chosenTips = [];
+  for(let i=0;i<3;i++) chosenTips.push(rand(tips));
+  return {dateText, cause, mood, tips: chosenTips};
+}
+
+/* ---------- Certificate generation (canvas) ---------- */
+function downloadCertificate(name, dateText, cause){
+  const w = 1200, h = 700;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+
+  // background
+  g.fillStyle = '#fff9f2';
+  g.fillRect(0,0,w,h);
+
+  // fancy border
+  g.strokeStyle = '#ffd166';
+  g.lineWidth = 18;
+  g.strokeRect(30,30,w-60,h-60);
+
+  // title
+  g.fillStyle = '#b02e6f';
+  g.font = 'bold 48px serif';
+  g.fillText('Official (Totally Fake) Death Prediction Certificate', 80, 120);
+
+  // name
+  g.fillStyle = '#333';
+  g.font = 'bold 42px sans-serif';
+  g.fillText(name, 120, 210);
+
+  // date
+  g.fillStyle = '#7b2d5b';
+  g.font = '36px serif';
+  g.fillText('Predicted Date: ' + dateText, 120, 280);
+
+  // cause
+  g.fillStyle = '#333';
+  g.font = '26px serif';
+  wrapText(g, 'Cause of Demise: ' + cause, 120, 340, 960, 34);
+
+  // footer
+  g.fillStyle = '#999';
+  g.font = '18px sans-serif';
+  g.fillText('Algorithm: Advanced Pseudoscience v1.0 • For Entertainment Only', 120, h-80);
+
+  // download
+  const url = c.toDataURL('image/png');
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'prediction_certificate.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+  const words = text.split(' ');
+  let line = '';
+  for(let n=0;n<words.length;n++){
+    const testLine = line + words[n] + ' ';
+    const metrics = ctx.measureText(testLine);
+    if(metrics.width > maxWidth && n > 0){
+      ctx.fillText(line, x, y);
+      line = words[n] + ' ';
+      y += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, y);
+}
+
+/* ---------- Leaderboard handling (localStorage) ---------- */
+function loadLeaderboard(){
+  let data = JSON.parse(localStorage.getItem('death-detector-leaderboard')||'null');
+  if(!data) { data = []; localStorage.setItem('death-detector-leaderboard', JSON.stringify(data)); }
+  renderLeaderboard(data);
+}
+function renderLeaderboard(data){
+  leaderboardEl.innerHTML = '';
+  if(data.length === 0) { leaderboardEl.innerHTML = '<div class="muted small">No entries yet.</div>'; return; }
+  data.slice().reverse().forEach(e=>{
+    const div = document.createElement('div'); div.className='entry';
+    div.innerHTML = `<div><div class="who">${escapeHtml(e.name)}</div><div class="small muted">${e.when}</div></div><div style="text-align:right"><div class="small">${escapeHtml(e.date)}</div><div class="muted small">${escapeHtml(e.cause.substring(0,36))}${e.cause.length>36?'…':''}</div></div>`;
+    leaderboardEl.appendChild(div);
+  });
+}
+function saveToLeaderboard(obj){
+  const key = 'death-detector-leaderboard';
+  let arr = JSON.parse(localStorage.getItem(key)||'[]');
+  arr.push(obj);
+  // cap to 100
+  if(arr.length>100) arr=arr.slice(arr.length-100);
+  localStorage.setItem(key, JSON.stringify(arr));
+  loadLeaderboard();
+}
+function clearLeaderboard(){
+  localStorage.removeItem('death-detector-leaderboard');
+  loadLeaderboard();
+}
+function fillFakeBoard(){
+  const sample=[];
+  for(let i=0;i<10;i++){
+    sample.push({
+      name: rand(fakeNames),
+      when: (new Date()).toLocaleString(),
+      date: new Date(2025 + randInt(5,90), randInt(0,11), randInt(1,28)).toLocaleDateString(),
+      cause: rand(causes)
+    });
+  }
+  localStorage.setItem('death-detector-leaderboard', JSON.stringify(sample));
+  loadLeaderboard();
+}
+
+/* ---------- event wiring ---------- */
+predictBtn.addEventListener('click', ()=>{
+  const name = document.getElementById('name').value.trim() || 'Anon';
+  const bdate = document.getElementById('bdate').value;
+  if(!bdate){ alert('Pick a birth date (or Surprise Me).'); return; }
+  // gather choices
+  const snack = document.getElementById('snackChoices').dataset.selected || 1;
+  const squirrel = document.getElementById('squirrelChoices').dataset.selected || 0;
+  const late = document.getElementById('lateChoices').dataset.selected || 1;
+
+  // start fake progress then compute
+  startProgress(()=>{
+    const pred = computePrediction({name,bdate,snack,squirrel,late});
+    showResult(name,pred);
+  });
+});
+
+surpriseBtn.addEventListener('click', ()=>{
+  // fill random values
+  document.getElementById('name').value = rand(['Mystery You','Lucky Stranger','The Random','Pixel Pilgrim']);
+  // random birth date spread decades
+  const y = randInt(1940,2010);
+  const m = String(randInt(1,12)).padStart(2,'0');
+  const d = String(randInt(1,28)).padStart(2,'0');
+  document.getElementById('bdate').value = `${y}-${m}-${d}`;
+
+  // random choices visual selection
+  ['snackChoices','squirrelChoices','lateChoices'].forEach(id=>{
+    const container = document.getElementById(id);
+    const items = container.querySelectorAll('.choice');
+    const pick = items[randInt(0, items.length-1)];
+    items.forEach(x=>x.style.background='#fff'); pick.style.background='#fff7f8'; container.dataset.selected = pick.dataset.val;
+  });
+
+  // trigger prediction
+  document.getElementById('predictBtn').click();
+});
+
+function showResult(name, pred){
+  resName.textContent = name;
+  resDate.textContent = pred.dateText;
+  resCause.textContent = pred.cause;
+  resNote.textContent = (pred.mood === 'glitch') ? "Strange glitches detected in your simulation." : "This is a comedic prediction — do not treat as factual.";
+  // tips
+  tipsWrap.innerHTML = '';
+  pred.tips.forEach(t=>{
+    const d = document.createElement('div'); d.className='tip'; d.textContent = "• " + t; tipsWrap.appendChild(d);
+  });
+  // mood
+  mood.className = 'mood ' + pred.mood;
+  // show
+  resultCard.style.display='block';
+  // scroll into view a bit
+  resultCard.scrollIntoView({behavior:'smooth',block:'center'});
+
+  // store last result on window for download
+  window._lastPrediction = {name, dateText: pred.dateText, cause: pred.cause};
+}
+
+/* Download certificate */
+document.getElementById('downloadCert').addEventListener('click', ()=>{
+  if(!window._lastPrediction) { alert('Make a prediction first.'); return; }
+  downloadCertificate(window._lastPrediction.name, window._lastPrediction.dateText, window._lastPrediction.cause);
+});
+
+/* Add to leaderboard */
+document.getElementById('shareBtn').addEventListener('click', ()=>{
+  if(!window._lastPrediction) { alert('Make a prediction first.'); return; }
+  saveToLeaderboard({
+    name: window._lastPrediction.name,
+    when: (new Date()).toLocaleString(),
+    date: window._lastPrediction.dateText,
+    cause: window._lastPrediction.cause
+  });
+  alert('Added to the (fake) leaderboard. Meme away!');
+});
+
+/* moods */
+document.getElementById('moodStorm').addEventListener('click', ()=>mood.className='mood storm');
+document.getElementById('moodRainbow').addEventListener('click', ()=>mood.className='mood rainbow');
+document.getElementById('moodGlitch').addEventListener('click', ()=>mood.className='mood glitch');
+
+/* leaderboard controls */
+document.getElementById('clearBoard').addEventListener('click', ()=>{ if(confirm('Clear fake leaderboard?')) clearLeaderboard(); });
+document.getElementById('fillBoard').addEventListener('click', ()=>fillFakeBoard());
+
+/* initial load */
+loadLeaderboard();
+
+/* small helpers */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
+
+/* keyboard easter egg: Konami => dancing banana (simple alert + style) */
+let konami = '';
+const konamiCode = '38384040373937396665'; // arrow up up down down left right left right b a (keycodes concatenated)
+window.addEventListener('keydown', (e)=>{
+  konami += e.keyCode;
+  if(konami.indexOf(konamiCode) !== -1){
+    konami = '';
+    // playful effect
+    const ban = document.createElement('div');
+    ban.style.position='fixed';ban.style.left='50%';ban.style.top='20%';ban.style.transform='translateX(-50%)';
+    ban.style.zIndex=9999;ban.innerHTML='<div style="font-size:40px">🍌🎉 Dancing Banana Party! 🎉🍌</div>';
+    document.body.appendChild(ban);
+    setTimeout(()=>ban.remove(),4000);
+  }
+});
+
+/* ensure the DNA & progress reset on new predictions */
+function resetUI(){
+  analysisArea.style.display='none';
+  resultCard.style.display='none';
+  progressBar.style.width='0%';
+  progressPct.textContent='0%';
+  mood.className='mood';
+}
+resetUI();
+
+/* allow clear/reset dirty choices with fill visually*/
+(function initDefaults(){
+  // initial select defaults
+  const selects = ['snackChoices','squirrelChoices','lateChoices'];
+  selects.forEach(id=>{
+    const c = document.getElementById(id).querySelectorAll('.choice')[1];
+    c.style.background='#fff7f8'; document.getElementById(id).dataset.selected = c.dataset.val;
+  });
+})();
+</script>
+</body>
+</html>
+
